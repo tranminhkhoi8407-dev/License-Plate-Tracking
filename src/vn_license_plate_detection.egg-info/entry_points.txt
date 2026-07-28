@@ -1,0 +1,2 @@
+[console_scripts]
+lpr = license_plate_detection.cli:main

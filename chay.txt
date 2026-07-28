@@ -1,0 +1,22 @@
+=====================================================
+HƯỚNG DẪN CHẠY DỰ ÁN NHẬN DIỆN BIỂN SỐ XE (STREAMLIT)
+=====================================================
+
+Mở terminal (PowerShell) tại thư mục dự án và chạy 1 trong các cách sau:
+
+Cách 1 (Khuyên dùng):
+--------------------
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+
+Cách 2 (Sử dụng script có sẵn):
+-----------------------------
+.\start_web.ps1
+
+Cách 3 (Kích hoạt môi trường ảo trước):
+--------------------------------------
+.\.venv\Scripts\Activate.ps1
+streamlit run streamlit_app.py
+
+=====================================================
+Trình duyệt sẽ tự động mở địa chỉ: http://localhost:8501
+=====================================================

@@ -1,0 +1,212 @@
+Metadata-Version: 2.4
+Name: vn-license-plate-detection
+Version: 1.0.0
+Summary: License plate detection and recognition for images, videos and cameras.
+Author: Trần Minh Khôi
+License: MIT
+Requires-Python: <3.14,>=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+License-File: license_plate_result.mp4
+Requires-Dist: fast-alpr[onnx]==0.4.0
+Requires-Dist: numpy<3,>=1.26
+Requires-Dist: opencv-python-headless<5,>=4.10
+Requires-Dist: pydantic<3,>=2.8
+Provides-Extra: web
+Requires-Dist: streamlit<2,>=1.40; extra == "web"
+Provides-Extra: api
+Requires-Dist: fastapi<1,>=0.115; extra == "api"
+Requires-Dist: python-multipart<1,>=0.0.12; extra == "api"
+Requires-Dist: uvicorn[standard]<1,>=0.30; extra == "api"
+Provides-Extra: train
+Requires-Dist: ultralytics<9,>=8.3; extra == "train"
+Requires-Dist: pyyaml<7,>=6; extra == "train"
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8; extra == "dev"
+Requires-Dist: ruff<1,>=0.9; extra == "dev"
+Provides-Extra: all
+Requires-Dist: streamlit<2,>=1.40; extra == "all"
+Requires-Dist: fastapi<1,>=0.115; extra == "all"
+Requires-Dist: python-multipart<1,>=0.0.12; extra == "all"
+Requires-Dist: uvicorn[standard]<1,>=0.30; extra == "all"
+Requires-Dist: ultralytics<9,>=8.3; extra == "all"
+Requires-Dist: pyyaml<7,>=6; extra == "all"
+Dynamic: license-file
+
+# License Plate Detection & Recognition
+
+Project Python hoàn chỉnh cho ảnh, video và webcam:
+
+- Phát hiện biển số bằng model ONNX pretrained hoặc detector YOLO custom.
+- OCR ký tự trên biển số.
+- Chuẩn hóa cách hiển thị một số dạng biển số Việt Nam.
+- Tracking theo IoU và voting OCR qua nhiều frame để giảm kết quả nhấp nháy.
+- Phân loại xe máy/ô tô và đo tốc độ video qua hai vạch hiệu chuẩn.
+- Tự đọc biển giới hạn tốc độ tròn viền đỏ hoặc dùng model biển báo YOLO riêng.
+- Cảnh báo vượt ngưỡng, gắn biển số vào track xe và xuất ảnh bằng chứng.
+- Giao diện Streamlit, CLI và REST API FastAPI.
+- Script kiểm tra dataset, train/resume YOLO và export ONNX.
+
+> Project không kèm ảnh biển số thật hay `best.pt`. Chế độ `fastalpr` tự tải model
+> pretrained trong lần chạy đầu. Dùng dữ liệu và hệ thống nhận diện phù hợp pháp luật,
+> có mục đích chính đáng và tôn trọng quyền riêng tư.
+
+## Kiến trúc
+
+```mermaid
+flowchart TD
+    A["Ảnh / video / webcam"] --> B["Plate detector"]
+    B --> C["Crop biển số"]
+    C --> D["Plate OCR"]
+    D --> E["Chuẩn hóa văn bản"]
+    A --> V["YOLO phân loại phương tiện"]
+    A --> S["Đọc biển giới hạn tốc độ"]
+    E --> F{"Nguồn video?"}
+    F -- Không --> G["Ảnh + JSON; không suy ra tốc độ"]
+    F -- Có --> H["Tracking + thời gian qua hai vạch"]
+    V --> H
+    S --> R["Biển báo ưu tiên; nếu không có dùng ngưỡng mặc định"]
+    H --> K["Tính km/h"]
+    R --> K
+    K --> I["Video + bảng sự kiện + ảnh bằng chứng"]
+```
+
+Hai backend:
+
+| Backend | Detector | OCR | Dùng khi |
+|---|---|---|---|
+| `fastalpr` | YOLOv9 ONNX pretrained | CCT global ONNX | Chạy thử ngay, chưa có dataset |
+| `yolo` | `best.pt` do bạn train | CCT global ONNX | Tối ưu detector cho camera/biển số Việt Nam |
+
+## Chạy nhanh trên Windows
+
+Yêu cầu: Python 3.10–3.13; khuyên dùng Python 3.11.
+
+```powershell
+cd license-plate-detection
+py -3.11 -m venv .venv
+Set-ExecutionPolicy -Scope Process Bypass
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Mở `http://localhost:8501`. Lần chạy đầu cần Internet để tải model pretrained.
+
+## Cảnh báo vượt tốc độ
+
+Chọn **Video**, bật **Cảnh báo vượt tốc độ**, sau đó:
+
+1. Đặt vạch A và B tại hai mốc thật trên mặt đường.
+2. Đo khoảng cách thật giữa hai mốc và nhập theo mét.
+3. Để `N = 1` hoặc `N = 2` khi cần đo chính xác.
+4. Nếu đọc được biển tốc độ, hệ thống dùng trị số trên biển. Nếu không đọc được
+   biển, ngưỡng mặc định của project là xe máy 60 km/h và ô tô 65 km/h.
+5. Tải video gắn nhãn hoặc hồ sơ ZIP gồm CSV và ảnh frame đầu tiên của mỗi cảnh báo.
+
+> Camera phải đứng yên và xe phải đi qua đủ hai vạch. Khoảng cách A–B nhập sai
+> bao nhiêu phần trăm thì tốc độ cũng sai xấp xỉ bấy nhiêu. Ảnh tĩnh không chứa
+> thông tin thời gian nên chỉ nhận diện xe/biển báo, không thể xác định tốc độ.
+
+Đọc [SPEED_DETECTION_GUIDE.md](SPEED_DETECTION_GUIDE.md) trước khi hiệu chuẩn
+hoặc dùng kết quả ngoài môi trường thử nghiệm.
+
+## CLI
+
+```powershell
+# Ảnh
+lpr image samples\car.jpg -o outputs\result.jpg --json outputs\result.json
+
+# Video, chạy model mỗi frame
+lpr video samples\traffic.mp4 -o outputs\traffic_result.mp4
+
+# Video nhanh hơn, chạy model mỗi 3 frame
+lpr video samples\traffic.mp4 -o outputs\traffic_result.mp4 --process-every 3
+
+# Webcam
+lpr camera --camera 0
+```
+
+## REST API
+
+```powershell
+uvicorn license_plate_detection.api:app --reload --port 8000
+```
+
+- Swagger UI: `http://localhost:8000/docs`
+- Health: `GET /health`
+- Nhận diện: `POST /recognize`
+
+```powershell
+curl.exe -X POST "http://localhost:8000/recognize?include_annotated_image=false" `
+  -F "image=@samples/car.jpg"
+```
+
+## Train detector riêng
+
+Tạo dataset theo cấu trúc:
+
+```text
+datasets/license_plate/
+├── images/
+│   ├── train/
+│   ├── val/
+│   └── test/
+└── labels/
+    ├── train/
+    ├── val/
+    └── test/
+```
+
+Mỗi dòng nhãn YOLO:
+
+```text
+0 x_center y_center width height
+```
+
+Kiểm tra trước khi train:
+
+```powershell
+python scripts\validate_dataset.py --data data\license_plate.yaml
+```
+
+Train:
+
+```powershell
+python scripts\train_detector.py `
+  --data data\license_plate.yaml `
+  --model yolo11n.pt `
+  --epochs 100 `
+  --imgsz 640 `
+  --device 0
+```
+
+Chép file tốt nhất vào project:
+
+```powershell
+Copy-Item runs\license_plate\yolo11n_v1\weights\best.pt models\best.pt
+```
+
+Sau đó chọn backend `yolo` trên Streamlit, hoặc:
+
+```powershell
+lpr image samples\car.jpg --backend yolo --model models\best.pt
+```
+
+## Kiểm thử
+
+```powershell
+pip install -r requirements-dev.txt
+pytest
+```
+
+Xem [HUONG_DAN_CHI_TIET.md](HUONG_DAN_CHI_TIET.md) để hiểu pipeline, chuẩn bị
+dataset, train, đánh giá, triển khai và xử lý lỗi thường gặp.
+
+## Nguồn kỹ thuật chính
+
+- [FastALPR](https://github.com/ankandrew/fast-alpr)
+- [Fast Plate OCR](https://github.com/ankandrew/fast-plate-ocr)
+- [Ultralytics Python usage](https://docs.ultralytics.com/usage/python/)
+- [Ultralytics train mode](https://docs.ultralytics.com/modes/train/)

@@ -1,0 +1,10 @@
+# Dataset YOLO có đúng một lớp: license_plate
+# Đường dẫn "path" được tính từ thư mục đang chạy lệnh train.
+path: datasets/license_plate
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: license_plate
+

@@ -1,0 +1,18 @@
+LICENSE PLATE DETECTION - BẮT ĐẦU TẠI ĐÂY
+==========================================
+
+1. Mở PowerShell trong thư mục project.
+2. Chạy:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\setup_windows.ps1
+   .\start_web.cmd
+
+3. Mở http://localhost:8501
+4. Chọn backend "FastALPR pretrained" và tải ảnh lên.
+
+Lần chạy model đầu cần Internet.
+
+Đọc README.md để xem lệnh nhanh.
+Đọc HUONG_DAN_CHI_TIET.md để học toàn bộ pipeline, dataset, train và deploy.
+Notebook Colab nằm trong notebooks\Train_License_Plate_YOLO_Colab.ipynb.

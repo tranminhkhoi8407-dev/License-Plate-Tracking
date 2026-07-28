@@ -1,0 +1,3 @@
+# Cài toàn bộ chức năng: nhận diện, web, API và train YOLO.
+-e .[all]
+

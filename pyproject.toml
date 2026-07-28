@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vn-license-plate-detection"
+version = "1.0.0"
+description = "License plate detection and recognition for images, videos and cameras."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = {text = "MIT"}
+authors = [
+  {name = "Trần Minh Khôi"}
+]
+dependencies = [
+  "fast-alpr[onnx]==0.4.0",
+  "numpy>=1.26,<3",
+  "opencv-python-headless>=4.10,<5",
+  "pydantic>=2.8,<3",
+]
+
+[project.optional-dependencies]
+web = [
+  "streamlit>=1.40,<2",
+]
+api = [
+  "fastapi>=0.115,<1",
+  "python-multipart>=0.0.12,<1",
+  "uvicorn[standard]>=0.30,<1",
+]
+train = [
+  "ultralytics>=8.3,<9",
+  "pyyaml>=6,<7",
+]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.9,<1",
+]
+all = [
+  "streamlit>=1.40,<2",
+  "fastapi>=0.115,<1",
+  "python-multipart>=0.0.12,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "ultralytics>=8.3,<9",
+  "pyyaml>=6,<7",
+]
+
+[project.scripts]
+lpr = "license_plate_detection.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
